@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String       @id @default(uuid())
+  username    String       @unique
+  email       String       @unique
+  password    String
+  role        String       @default("user")
+  createdAt   DateTime     @default(now())
+  models      MLModel[]
+}
+
+model MLModel {
+  id          String       @id @default(uuid())
+  name        String
+  framework   String
+  filePath    String
+  fileSize    Int
+  status      String       @default("uploaded")
+  version     Int          @default(1)
+  userId      String
+  user        User         @relation(fields: [userId], references: [id])
+  deployments Deployment[]
+  createdAt   DateTime     @default(now())
+}
+
+model Deployment {
+  id          String    @id @default(uuid())
+  modelId     String
+  model       MLModel   @relation(fields: [modelId], references: [id])
+  target      String
+  status      String    @default("queued")
+  containerid String?
+  endpoint    String?
+  port        Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
